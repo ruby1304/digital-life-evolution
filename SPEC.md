@@ -1,383 +1,386 @@
-# 数字生命自动演进系统 - 技术规格书
+# 数字生命演进系统技术规格
 
-> **核心哲学**：别写脚本，让数字自己讲故事。
+## 概述
+
+数字生命演进系统是一个模拟智能生命体行为、情感和记忆的框架。系统通过性格、情绪和记忆三大核心模块，构建具有个性化特征和持续学习能力的数字生命体。
 
 ---
 
-## 1. 系统概述
+## 1. 性格系统 (Personality System)
 
 ### 1.1 设计目标
 
-构建一个**纯数值驱动**的数字生命系统，实现：
-- **自主行为**：数字生命在没有用户交互时自主生活、行动
-- **记忆与成长**：随时间积累经验、改变性格
-- **社交网络**：多个数字生命之间的互动、关系演变
-- **涌现叙事**：从数值碰撞中自然产生故事
+性格系统定义数字生命体的核心特质，决定其行为倾向、决策模式和对外界刺激的反应方式。
 
-### 1.2 核心原则
+### 1.2 性格模型
 
-| 原则 | 说明 |
-|------|------|
-| **数值透明** | 一切行为都有数字可追溯，无黑箱 |
-| **涌现优先** | 不预设剧本，让机制自己产生故事 |
-| **分层解耦** | 各系统独立但联动，便于调试和扩展 |
+采用 **大五人格模型 (Big Five)** 作为基础框架：
+
+| 维度 | 说明 | 取值范围 |
+|------|------|----------|
+| 开放性 (Openness) | 好奇心、创造力、接受新事物的程度 | 0.0 - 1.0 |
+| 尽责性 (Conscientiousness) | 自律、组织能力、目标导向 | 0.0 - 1.0 |
+| 外向性 (Extraversion) | 社交活跃度、能量来源 | 0.0 - 1.0 |
+| 宜人性 (Agreeableness) | 合作性、同理心、信任度 | 0.0 - 1.0 |
+| 神经质 (Neuroticism) | 情绪稳定性、焦虑敏感度 | 0.0 - 1.0 |
+
+### 1.3 性格数据结构
+
+```json
+{
+  "personality_id": "uuid",
+  "traits": {
+    "openness": 0.75,
+    "conscientiousness": 0.60,
+    "extraversion": 0.45,
+    "agreeableness": 0.80,
+    "neuroticism": 0.30
+  },
+  "secondary_traits": {
+    "curiosity": 0.70,
+    "creativity": 0.65,
+    "empathy": 0.85,
+    "resilience": 0.55
+  },
+  "stability": 0.85,
+  "evolution_rate": 0.01
+}
+```
+
+### 1.4 性格演化规则
+
+- **稳定性阈值**: 性格特质变化受稳定性参数约束
+- **演化速率**: 每次交互后，性格值最多变化 `evolution_rate`
+- **环境影响**: 长期环境刺激可触发性格特质的渐进式调整
+- **核心特质锁定**: 部分核心特质可标记为不可变
+
+### 1.5 性格影响范围
+
+| 影响领域 | 影响机制 |
+|----------|----------|
+| 决策权重 | 不同性格特质影响选项偏好 |
+| 情绪触发 | 决定情绪阈值和反应强度 |
+| 社交行为 | 影响交互频率和方式 |
+| 学习偏好 | 决定知识获取的优先级 |
 
 ---
 
-## 2. 性格系统 (Personality System)
+## 2. 情绪系统 (Emotion System)
 
-### 2.1 性格特质 (Facets)
+### 2.1 设计目标
 
-共 **30 项**核心特质，每项数值范围 `0-100`，`50` 为中间值。
+情绪系统模拟数字生命体的情感状态，实现动态情绪变化、情绪记忆和情绪对行为的影响。
 
-```typescript
-interface PersonalityFacets {
-  // 情感倾向
-  lovePropensity: number;        // 恋爱倾向
-  cheerPropensity: number;       // 快乐倾向
-  depressionPropensity: number;  // 抑郁倾向
-  angerPropensity: number;       // 愤怒倾向
-  anxietyPropensity: number;     // 焦虑倾向
-  
-  // 社交特质
-  friendliness: number;          // 友善度
-  politeness: number;            // 礼貌
-  trust: number;                 // 信任
-  gregariousness: number;        // 合群
-  assertiveness: number;         // 果断
-  bashfulness: number;           // 害羞
-  
-  // 意志特质
-  bravery: number;               // 勇气
-  confidence: number;            // 自信
-  perseverance: number;          // 坚韧
-  stressVulnerability: number;   // 抗压脆弱度
-  
-  // 道德特质
-  altruism: number;              // 利他心
-  cruelty: number;               // 残忍
-  vengefulness: number;          // 报复心
-  gratitude: number;             // 感恩
-  
-  // 认知特质
-  curiosity: number;             // 好奇心
-  imagination: number;           // 想象力
-  openMindedness: number;        // 开放性
-  perfectionism: number;         // 完美主义
-  
-  // 活动特质
-  activityLevel: number;         // 活跃度
-  excitementSeeking: number;     // 寻求刺激
-  singleMindedness: number;      // 专注
-  
-  // 自我特质
-  ambition: number;              // 野心
-  vanity: number;                // 虚荣
-  modesty: number;               // 谦逊
+### 2.2 情绪模型
+
+采用 **PAD 情绪模型** 结合 **基本情绪理论**：
+
+#### PAD 三维空间
+
+| 维度 | 说明 | 取值范围 |
+|------|------|----------|
+| 效价 (Pleasure) | 愉悦-不愉悦 | -1.0 - 1.0 |
+| 唤醒 (Arousal) | 平静-兴奋 | -1.0 - 1.0 |
+| 支配 (Dominance) | 控制-被控制 | -1.0 - 1.0 |
+
+#### 基本情绪类型
+
+```
+快乐 (Joy)      | P: 高, A: 中, D: 中
+悲伤 (Sadness)  | P: 低, A: 低, D: 低
+愤怒 (Anger)    | P: 低, A: 高, D: 高
+恐惧 (Fear)     | P: 低, A: 高, D: 低
+惊讶 (Surprise) | P: 中, A: 高, D: 低
+厌恶 (Disgust)  | P: 低, A: 中, D: 中
+信任 (Trust)    | P: 高, A: 低, D: 中
+期待 (Anticipation) | P: 中, A: 中, D: 高
+```
+
+### 2.3 情绪数据结构
+
+```json
+{
+  "emotion_state": {
+    "pad_values": {
+      "pleasure": 0.45,
+      "arousal": 0.30,
+      "dominance": 0.20
+    },
+    "primary_emotion": "joy",
+    "emotion_intensity": 0.65,
+    "mixed_emotions": [
+      {"emotion": "trust", "weight": 0.30},
+      {"emotion": "anticipation", "weight": 0.15}
+    ]
+  },
+  "emotion_history": [],
+  "decay_rate": 0.05,
+  "recovery_baseline": {
+    "pleasure": 0.0,
+    "arousal": 0.0,
+    "dominance": 0.0
+  }
 }
 ```
 
-### 2.2 价值观 (Values)
+### 2.4 情绪动态机制
 
-共 **15 项**核心价值观，每项数值范围 `-50 ~ +50`。
+#### 情绪触发
 
-```typescript
-interface PersonalityValues {
-  // 人际关系
-  family: number;          // 家庭
-  friendship: number;      // 友谊
-  romance: number;         // 浪漫
-  
-  // 社会秩序
-  law: number;             // 法律
-  tradition: number;       // 传统
-  fairness: number;        // 公平
-  
-  // 个人追求
-  knowledge: number;       // 知识
-  art: number;             // 艺术
-  craftsmanship: number;   // 工匠精神
-  skill: number;           // 技能
-  
-  // 生活态度
-  harmony: number;         // 和谐
-  independence: number;    // 独立
-  leisure: number;         // 闲暇
-  competition: number;     // 竞争
-  sacrifice: number;       // 牺牲
+```
+触发源类型:
+- 外部事件 (External Event)
+- 内部状态 (Internal State)
+- 记忆回溯 (Memory Recall)
+- 社交交互 (Social Interaction)
+```
+
+#### 情绪衰减
+
+- 情绪强度随时间自然衰减
+- 衰减公式: `intensity(t) = intensity(0) * e^(-decay_rate * t)`
+- 基线恢复: 情绪逐渐回归到设定的基线状态
+
+#### 情绪叠加
+
+- 新情绪与当前情绪进行加权融合
+- 融合权重由刺激强度和性格特质共同决定
+- 支持混合情绪状态
+
+### 2.5 情绪与性格的交互
+
+| 性格特质 | 情绪影响 |
+|----------|----------|
+| 神经质 | 放大负面情绪强度，延长恢复时间 |
+| 外向性 | 增强正面情绪体验，提高社交愉悦感 |
+| 宜人性 | 提高信任和同理心相关情绪阈值 |
+| 开放性 | 增强对新奇刺激的情绪响应 |
+| 尽责性 | 降低焦虑相关情绪的触发频率 |
+
+---
+
+## 3. 记忆系统 (Memory System)
+
+### 3.1 设计目标
+
+记忆系统实现数字生命体的信息存储、检索和遗忘机制，支持短期记忆、长期记忆和工作记忆的分层管理。
+
+### 3.2 记忆架构
+
+```
+┌─────────────────────────────────────────────────────┐
+│                   记忆系统架构                        │
+├─────────────────────────────────────────────────────┤
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  │
+│  │ 感官记忆    │→ │ 短期记忆    │→ │ 长期记忆    │  │
+│  │ (Sensory)   │  │ (Short-term)│  │ (Long-term) │  │
+│  └─────────────┘  └─────────────┘  └─────────────┘  │
+│         ↓                ↓                ↓         │
+│  ┌─────────────────────────────────────────────┐   │
+│  │              工作记忆 (Working)              │   │
+│  └─────────────────────────────────────────────┘   │
+│         ↓                                           │
+│  ┌─────────────────────────────────────────────┐   │
+│  │              情景记忆 (Episodic)             │   │
+│  └─────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────┘
+```
+
+### 3.3 记忆类型定义
+
+#### 3.3.1 感官记忆 (Sensory Memory)
+
+- **容量**: 无限制
+- **持续时间**: < 1秒
+- **功能**: 暂存原始感官输入
+
+#### 3.3.2 短期记忆 (Short-term Memory)
+
+- **容量**: 7 ± 2 个信息块
+- **持续时间**: 15-30秒
+- **功能**: 临时信息处理
+
+#### 3.3.3 长期记忆 (Long-term Memory)
+
+- **容量**: 理论上无限
+- **持续时间**: 永久（受遗忘曲线影响）
+- **子类型**:
+  - **陈述性记忆**: 事实、概念、事件
+  - **程序性记忆**: 技能、习惯、行为模式
+  - **情绪记忆**: 与情绪关联的经历
+
+#### 3.3.4 工作记忆 (Working Memory)
+
+- **功能**: 当前任务处理、推理、决策
+- **与注意力系统联动**
+
+#### 3.3.5 情景记忆 (Episodic Memory)
+
+- **功能**: 存储具体事件及其上下文
+- **包含**: 时间、地点、人物、情绪标签
+
+### 3.4 记忆数据结构
+
+```json
+{
+  "memory_id": "uuid",
+  "memory_type": "episodic",
+  "content": {
+    "event": "事件描述",
+    "context": {
+      "timestamp": "2024-01-15T10:30:00Z",
+      "location": "虚拟空间坐标",
+      "participants": ["entity_1", "entity_2"]
+    },
+    "sensory_data": {
+      "visual": "视觉信息摘要",
+      "auditory": "听觉信息摘要"
+    }
+  },
+  "emotional_tag": {
+    "primary_emotion": "joy",
+    "intensity": 0.75
+  },
+  "importance": 0.85,
+  "access_count": 12,
+  "last_accessed": "2024-01-20T14:00:00Z",
+  "associations": ["memory_id_1", "memory_id_2"],
+  "consolidation_level": 0.60
 }
 ```
 
-### 2.3 人生目标 (Goals)
+### 3.5 记忆机制
 
-```typescript
-type GoalType = 
-  | 'FIND_LOVE'           // 找到真爱
-  | 'START_FAMILY'        // 组建家庭
-  | 'MASTER_SKILL'        // 精通技能
-  | 'CREATE_ART'          // 创作艺术
-  | 'GAIN_STATUS'         // 获得地位
-  | 'MAKE_DISCOVERY'      // 做出发现
-  | 'BUILD_WEALTH'        // 积累财富
-  | 'HELP_OTHERS'         // 帮助他人
-  | 'SEE_WORLD'           // 游历世界
-  | 'ACHIEVE_PEACE';      // 获得内心平静
+#### 3.5.1 编码 (Encoding)
 
-interface Goal {
-  type: GoalType;
-  priority: number;        // 优先级 1-100
-  progress: number;        // 进度 0-100
-  achieved: boolean;       // 是否达成
-}
+- **注意过滤**: 仅编码通过注意力筛选的信息
+- **深度编码**: 情绪关联越强，编码越深刻
+- **联想编码**: 新记忆与已有记忆建立关联
+
+#### 3.5.2 存储 (Storage)
+
+- **巩固机制**: 短期记忆通过重复和关联转化为长期记忆
+- **重要性权重**: 高重要性记忆获得更高存储优先级
+- **分布式存储**: 相关记忆分散存储并建立索引
+
+#### 3.5.3 检索 (Retrieval)
+
+- **联想检索**: 通过关联线索触发记忆
+- **情绪检索**: 通过情绪状态检索相关记忆
+- **时序检索**: 按时间范围检索记忆
+- **模糊匹配**: 支持部分线索的记忆检索
+
+#### 3.5.4 遗忘 (Forgetting)
+
+采用 **艾宾浩斯遗忘曲线** 模型：
+
+```
+记忆保持率 R = e^(-t/S)
+
+其中:
+- t: 时间间隔
+- S: 记忆强度 (由重要性、情绪强度、访问频率决定)
+```
+
+**遗忘因素**:
+- 时间衰减
+- 干扰 (前摄抑制、倒摄抑制)
+- 提取失败
+- 压抑机制 (情绪保护)
+
+### 3.6 记忆与性格/情绪的交互
+
+| 交互类型 | 说明 |
+|----------|------|
+| 性格 → 记忆编码 | 开放性高的个体更易编码新奇事件 |
+| 情绪 → 记忆存储 | 强情绪事件形成更持久的记忆 |
+| 记忆 → 情绪触发 | 回忆特定记忆可触发相应情绪 |
+| 性格 → 记忆检索 | 不同性格偏好检索不同类型记忆 |
+
+---
+
+## 4. 系统集成
+
+### 4.1 三系统协同流程
+
+```
+外部刺激
+    │
+    ▼
+┌─────────────┐
+│ 感知模块    │
+└─────────────┘
+    │
+    ▼
+┌─────────────────────────────────────────────┐
+│              综合处理流程                    │
+├─────────────────────────────────────────────┤
+│  1. 记忆检索相关经验                         │
+│  2. 性格特质影响解读                         │
+│  3. 情绪状态调整反应                         │
+│  4. 生成行为响应                             │
+└─────────────────────────────────────────────┘
+    │
+    ▼
+┌─────────────────────────────────────────────┐
+│              状态更新                        │
+├─────────────────────────────────────────────┤
+│  • 记忆系统: 存储新经历                      │
+│  • 情绪系统: 更新情绪状态                    │
+│  • 性格系统: (长期)微调性格特质              │
+└─────────────────────────────────────────────┘
+```
+
+### 4.2 数据流向
+
+```
+┌───────────┐     ┌───────────┐     ┌───────────┐
+│  性格系统  │←───→│  情绪系统  │←───→│  记忆系统  │
+└───────────┘     └───────────┘     └───────────┘
+      │                 │                 │
+      └─────────────────┼─────────────────┘
+                        │
+                        ▼
+              ┌─────────────────┐
+              │   行为决策模块   │
+              └─────────────────┘
 ```
 
 ---
 
-## 3. 情绪系统 (Emotion System)
+## 5. 技术实现建议
 
-### 3.1 情绪类型
+### 5.1 数据持久化
 
-共 **40 种**情绪类型：
+- 使用图数据库存储记忆关联网络
+- 时序数据库记录情绪变化历史
+- 文档数据库存储性格配置
 
-```typescript
-type EmotionType =
-  // 正面情绪
-  | 'BLISS' | 'EUPHORIA' | 'ELATION' | 'JOY' | 'HAPPINESS'
-  | 'CONTENTMENT' | 'SATISFACTION' | 'PRIDE' | 'GRATITUDE'
-  | 'LOVE' | 'AFFECTION' | 'AMUSEMENT' | 'RELIEF' | 'HOPE'
-  | 'INTEREST' | 'CURIOSITY' | 'ADMIRATION' | 'NOSTALGIA'
-  | 'PEACE' | 'EXCITEMENT'
-  
-  // 负面情绪
-  | 'HORROR' | 'TERROR' | 'ANGUISH' | 'GRIEF' | 'DESPAIR'
-  | 'RAGE' | 'ANGER' | 'FRUSTRATION' | 'ANXIETY' | 'FEAR'
-  | 'DREAD' | 'SADNESS' | 'MELANCHOLY' | 'GUILT' | 'SHAME'
-  | 'EMBARRASSMENT' | 'DISGUST' | 'CONTEMPT' | 'JEALOUSY'
-  | 'LONELINESS' | 'BOREDOM';
+### 5.2 性能优化
 
-interface Emotion {
-  type: EmotionType;
-  intensity: number;      // 强度 1-100
-  duration: number;       // 持续时间（游戏刻）
-  source: string;         // 触发来源
-}
-```
+- 记忆检索采用向量相似度搜索
+- 情绪计算采用增量更新策略
+- 性格演化采用批量处理
 
-### 3.2 情绪强度计算
+### 5.3 可扩展性
 
-**核心公式**：
-
-```
-情绪强度 = 事件基础强度 × 性格乘数 / Divider
-```
-
-**Divider 表**：
-
-| Divider | 冲击等级 | 正面情绪 | 负面情绪 |
-|:-------:|:--------:|:--------:|:--------:|
-| 1 | 极强 | BLISS, EUPHORIA | HORROR, ANGUISH, GRIEF |
-| 2 | 很强 | ELATION, JOY | TERROR, DESPAIR, RAGE |
-| 4 | 中等 | CONTENTMENT, PRIDE | ANXIETY, FRUSTRATION |
-| 8 | 微弱 | SATISFACTION, AMUSEMENT | BOREDOM, EMBARRASSMENT |
+- 支持自定义性格维度
+- 支持扩展情绪类型
+- 支持插件式记忆编码器
 
 ---
 
-## 4. 记忆系统 (Memory System)
+## 6. 版本历史
 
-### 4.1 三级漏斗结构
-
-```typescript
-interface Memory {
-  id: string;
-  type: string;              // 事件类型
-  group: string;             // 记忆分组
-  emotion: EmotionType;      // 关联情绪
-  intensity: number;         // 情绪强度
-  timestamp: number;         // 发生时间
-  description: string;       // 描述
-  tier: 'SHORT_TERM' | 'LONG_TERM' | 'CORE';
-  revisitCount: number;      // 被回想次数
-}
-
-interface MemorySystem {
-  shortTerm: Memory[];       // 短期记忆（最多8条）
-  longTerm: Memory[];        // 长期记忆（最多8条）
-  core: Memory[];            // 核心记忆（无上限）
-}
-```
-
-### 4.2 记忆晋升规则
-
-- **短期 → 长期**：存满 1 年后，强度竞争晋升
-- **长期 → 核心**：回想时有 1/3 概率，仅限特定事件类型
-- **核心记忆**：永久改变性格特质
+| 版本 | 日期 | 说明 |
+|------|------|------|
+| 1.0 | 2024-01-15 | 初始版本 |
 
 ---
 
-## 5. 压力系统 (Stress System)
+## 7. 参考资料
 
-### 5.1 双轨压力模型
-
-```typescript
-interface StressState {
-  shortTermStress: number;   // -100,000 到 +100,000
-  longTermStress: number;    // -50,000 到 +120,000
-  status: StressStatus;
-}
-
-type StressStatus = 
-  | 'ECSTATIC'     // 狂喜
-  | 'HAPPY'        // 开心
-  | 'CONTENT'      // 满足
-  | 'FINE'         // 正常
-  | 'UNHAPPY'      // 不开心
-  | 'STRESSED'     // 压力大
-  | 'HAGGARD'      // 憔悴
-  | 'HARROWED';    // 极度痛苦
-```
-
-### 5.2 崩溃机制
-
-当短期和长期压力都高时，可能触发崩溃：
-
-| 崩溃类型 | 触发条件 | 表现 |
-|----------|----------|------|
-| TANTRUM | 愤怒倾向高 | 暴走 |
-| DEPRESSION | 抑郁倾向高 | 抑郁 |
-| OBLIVIOUS | 焦虑倾向高 | 恍惚 |
-| BERSERK | 愤怒倾向极高 | 狂暴 |
-
----
-
-## 6. 需求系统 (Need System)
-
-### 6.1 需求类型
-
-```typescript
-type NeedType =
-  | 'SOCIAL'        // 社交需求
-  | 'PRIVACY'       // 独处需求
-  | 'CREATIVE'      // 创作需求
-  | 'LEARNING'      // 学习需求
-  | 'ROMANCE'       // 恋爱需求
-  | 'FAMILY'        // 家庭需求
-  | 'ACHIEVEMENT'   // 成就需求
-  | 'RELAXATION'    // 放松需求
-  | 'EXCITEMENT'    // 刺激需求
-  | 'ALTRUISM';     // 利他需求
-
-interface Need {
-  type: NeedType;
-  intensity: number;      // 需求强度 1-100
-  satisfaction: number;   // 满足度 0-400
-  decayRate: number;      // 衰减速率
-}
-```
-
-### 6.2 专注度系统
-
-需求未满足会影响专注度，进而影响行为效率：
-
-| 专注状态 | 满足度 | 技能修正 |
-|----------|--------|----------|
-| UNFETTERED | ≥95% | +50% |
-| FOCUSED | ≥80% | +20% |
-| NORMAL | ≥50% | 0% |
-| DISTRACTED | ≥25% | -20% |
-| BADLY_DISTRACTED | <25% | -50% |
-
----
-
-## 7. 社交系统 (Social System)
-
-### 7.1 关系类型
-
-```typescript
-type RelationshipType =
-  | 'STRANGER'       // 陌生人
-  | 'ACQUAINTANCE'   // 熟人
-  | 'FRIEND'         // 朋友
-  | 'CLOSE_FRIEND'   // 密友
-  | 'BEST_FRIEND'    // 挚友
-  | 'LOVER'          // 恋人
-  | 'SPOUSE'         // 配偶
-  | 'FAMILY'         // 家人
-  | 'RIVAL'          // 对手
-  | 'ENEMY';         // 敌人
-
-interface Relationship {
-  targetId: string;
-  type: RelationshipType;
-  affinity: number;        // 好感度 -100 到 +100
-  compatibility: number;   // 性格兼容度 -50 到 +50
-  interactions: number;    // 互动次数
-}
-```
-
-### 7.2 性格兼容度计算
-
-```
-兼容度 = Σ(相似特质: 50-差值) + Σ(互补特质: 差值) + Σ(价值观: 50-差值)
-```
-
----
-
-## 8. 时间引擎 (Time Engine)
-
-### 8.1 时间结构
-
-```typescript
-interface WorldTime {
-  year: number;
-  month: number;        // 1-12
-  day: number;          // 1-30
-  hour: number;         // 0-23
-  minute: number;       // 0-59
-  totalTicks: number;   // 总tick数
-  season: Season;
-  isDaytime: boolean;
-}
-
-type Season = 'SPRING' | 'SUMMER' | 'AUTUMN' | 'WINTER';
-```
-
-### 8.2 时间倍率
-
-支持可配置的时间倍率（1x ~ 1000x），让模拟可以加速进行。
-
----
-
-## 9. 实现路线图
-
-### Phase 1: 核心框架 (Week 1-2)
-- 项目初始化
-- 时间引擎实现
-- 基础数据结构
-
-### Phase 2: 性格与情绪 (Week 3-4)
-- 性格系统
-- 情绪计算引擎
-- 事件处理
-
-### Phase 3: 记忆与压力 (Week 5-6)
-- 三级记忆系统
-- 双轨压力系统
-- 崩溃机制
-
-### Phase 4: 需求与行为 (Week 7-8)
-- 需求派生系统
-- 行为决策引擎
-
-### Phase 5: 社交系统 (Week 9-10)
-- 关系管理
-- 社交互动生成
-
-### Phase 6: 界面与可视化 (Week 11-12)
-- CLI 界面
-- Web Dashboard
-- 事件日志
-
----
-
-*文档版本: 1.0.0*
-*最后更新: 2026-04-15*
+- McCrae, R. R., & Costa, P. T. (2008). The Five-Factor Theory of Personality
+- Mehrabian, A., & Russell, J. A. (1974). An Approach to Environmental Psychology
+- Ebbinghaus, H. (1885). Memory: A Contribution to Experimental Psychology
+- Tulving, E. (2002). Episodic Memory: From Mind to Brain
